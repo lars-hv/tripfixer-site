@@ -80,12 +80,39 @@ svg { display: block; }
 h1 { margin: .2em 0 .23em; font-size: clamp(2.7rem, 12.25vw, 5rem); line-height: .99; }
 h1 span { display: block; }
 .subline { font-size: clamp(1.0625rem, 1.6vw, 1.38rem); letter-spacing: -.018em; }
+.waitlist { position: relative; max-width: 31rem; margin-top: 1.25rem; }
+.waitlist-row { display: flex; flex-wrap: wrap; gap: .65rem; }
+.visually-hidden {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.waitlist input[type="email"] {
+  flex: 1 1 9rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .6rem .9rem;
+  border: 2px solid var(--navy);
+  border-radius: 100px;
+  background: white;
+  color: var(--navy);
+  font: 600 1rem/1.5 Mulish, Arial, sans-serif;
+}
+.waitlist input[type="email"]:focus-visible { outline-color: white; }
+.waitlist-note { margin-top: .65rem; font-size: .875rem; }
+.waitlist-message:not(:empty) { font-weight: 800; }
+.waitlist form + .waitlist-message:not(:empty) { margin-top: .35rem; }
 .access {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem;
-  margin-top: 1.25rem;
   padding: .65rem 1.4rem;
   min-height: 3rem;
   border: 2px solid var(--navy);
@@ -93,9 +120,11 @@ h1 span { display: block; }
   background: var(--paper);
   color: var(--navy);
   box-shadow: 3px 4px 0 var(--navy);
+  font: inherit;
   font-weight: 950;
-  text-decoration: none;
+  cursor: pointer;
 }
+.access:disabled { cursor: wait; }
 .access svg { width: 1.2em; height: 1.2em; }
 .access:hover { background: var(--sky); }
 .access:active { transform: translate(2px, 2px); box-shadow: 1px 2px 0 var(--navy); }
@@ -292,7 +321,7 @@ footer { padding-block: 1.15rem; font-size: .85rem; background: var(--navy); col
   }
   .lead { padding-block: .6rem; }
   h1 { font-size: clamp(3.2rem, 6.2vw, 6.2rem); }
-  .access { margin-top: 1.55rem; }
+  .waitlist { margin-top: 1.55rem; }
   .stage { display: grid; place-items: center; margin: 0; padding: 0; background: transparent; }
   .stage::before { display: none; }
   .phone {
@@ -367,5 +396,5 @@ footer { padding-block: 1.15rem; font-size: .85rem; background: var(--navy); col
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
   .permission { align-self: center; }
   .close .wrap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-  .close .access { flex: none; margin: 0; }
+  .close .waitlist { flex: 1 1 25rem; margin: 0; }
 }

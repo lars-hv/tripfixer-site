@@ -46,7 +46,18 @@
           <p class="stamp">For people who fly on points.</p>
           <h1 id="headline"><span>Never talk to</span> <span>SAS customer</span> <span>service again.</span></h1>
           <p class="subline">Say “fix it”. Consider it fixed.<br> Best seats, best tickets, zero calls.</p>
-          <a class="access" href="mailto:hello@tripfixer.app?subject=Tripfixer%20access%20request" aria-label="I want this: request access by email">I want this <svg aria-hidden="true"><use href="#mail"/></svg></a>
+          <div class="waitlist">
+            <form data-source="hero" method="post" novalidate>
+              <div class="waitlist-row">
+                <label class="visually-hidden" for="hero-email">Your email</label>
+                <input id="hero-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required aria-describedby="hero-note hero-message">
+                <input class="visually-hidden" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <button class="access" type="submit"><span>I want this</span> <svg aria-hidden="true"><use href="#mail"/></svg></button>
+              </div>
+              <p class="waitlist-note" id="hero-note">One email when your spot opens. Nothing else.</p>
+            </form>
+            <p class="waitlist-message" id="hero-message" aria-live="polite" tabindex="-1"></p>
+          </div>
         </div>
         <div class="stage">
           <div class="phone" role="group" aria-label="Example conversation with Tripfixer">
@@ -155,12 +166,87 @@
     <section class="close band">
       <div class="wrap">
         <h2>Dreaming of the Maldives on points? <strong>Say “fix it”.</strong></h2>
-        <a class="access" href="mailto:hello@tripfixer.app?subject=Tripfixer%20access%20request" aria-label="I want this: request access by email">I want this <svg aria-hidden="true"><use href="#mail"/></svg></a>
+        <div class="waitlist">
+          <form data-source="footer" method="post" novalidate>
+            <div class="waitlist-row">
+              <label class="visually-hidden" for="footer-email">Your email</label>
+              <input id="footer-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required aria-describedby="footer-note footer-message">
+              <input class="visually-hidden" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="access" type="submit"><span>I want this</span> <svg aria-hidden="true"><use href="#mail"/></svg></button>
+            </div>
+            <p class="waitlist-note" id="footer-note">One email when your spot opens. Nothing else.</p>
+          </form>
+          <p class="waitlist-message" id="footer-message" aria-live="polite" tabindex="-1"></p>
+        </div>
       </div>
     </section>
   </main>
   <footer><div class="wrap">Tripfixer is independent of SAS.</div></footer>
   <script>
+    const WAITLIST_URL = 'https://tripfixer-waitlist.invalid/waitlist';
+    const invalidEmail = "That email doesn't look right.";
+    const saveFailure = "Couldn't save that. Try again in a minute.";
+
+    for (const form of document.querySelectorAll('.waitlist form')) {
+      const {email, website} = form.elements;
+      const button = form.querySelector('button');
+      const label = button.querySelector('span');
+      const message = form.parentElement.querySelector('.waitlist-message');
+
+      function showInvalidEmail(focusField) {
+        email.setAttribute('aria-invalid', 'true');
+        message.textContent = invalidEmail;
+        if (focusField) email.focus();
+      }
+
+      email.addEventListener('input', () => {
+        email.removeAttribute('aria-invalid');
+        message.textContent = '';
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (button.disabled) return;
+        if (!email.validity.valid) {
+          showInvalidEmail(true);
+          return;
+        }
+
+        const hadFocus = form.contains(document.activeElement);
+        button.disabled = true;
+        email.readOnly = true;
+        email.removeAttribute('aria-invalid');
+        label.textContent = 'Adding…';
+        message.textContent = '';
+        try {
+          const response = await fetch(WAITLIST_URL, {
+            method: 'POST',
+            redirect: 'error',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email: email.value.trim(), source: form.dataset.source, website: website.value})
+          });
+          const keepFocus = () => form.contains(document.activeElement) ||
+            (hadFocus && document.activeElement === document.body);
+          if (response.status === 400) {
+            showInvalidEmail(keepFocus());
+          } else if (response.status === 200 && (await response.json())?.ok === true) {
+            const focusMessage = keepFocus();
+            form.remove();
+            message.textContent = "You're on the list. We'll email you when your spot opens.";
+            if (focusMessage) message.focus();
+          } else {
+            message.textContent = saveFailure;
+          }
+        } catch {
+          message.textContent = saveFailure;
+        } finally {
+          email.readOnly = false;
+          button.disabled = false;
+          label.textContent = 'I want this';
+        }
+      });
+    }
+
     for (const button of document.querySelectorAll('.yes')) {
       button.addEventListener('click', () => {
         button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
