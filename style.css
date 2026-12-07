@@ -36,8 +36,10 @@ svg { display: block; }
 
 .wordmark {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   width: fit-content;
+  max-width: 100%;
   margin-bottom: clamp(1.7rem, 3vw, 2.8rem);
   color: var(--navy);
   font-size: clamp(2rem, 5.5vw, 4.25rem);
@@ -46,8 +48,14 @@ svg { display: block; }
   line-height: 1;
   isolation: isolate;
 }
+/* 6.4em is the width of the name plus the rotated raven; shrink the whole logo to fit. */
+@supports (zoom: calc(1px / 1px)) {
+  .lead { container-type: inline-size; }
+  .wordmark { zoom: min(1, calc(100cqi / 6.4em)); }
+}
 .paper-name {
   position: relative;
+  overflow-wrap: anywhere;
   padding: .035em .22em .12em .16em;
   background: var(--paper);
   transform: rotate(-3deg);
@@ -78,6 +86,7 @@ svg { display: block; }
 }
 .stamp::before { content: ""; width: 1.7em; height: 3px; background: var(--sky); }
 h1 { margin: .2em 0 .23em; font-size: clamp(2.7rem, 12.25vw, 5rem); line-height: .99; }
+#headline { overflow-wrap: anywhere; }
 h1 span { display: block; }
 .subline { font-size: clamp(1.0625rem, 1.6vw, 1.38rem); letter-spacing: -.018em; }
 .waitlist { position: relative; max-width: 31rem; margin-top: 1.25rem; }
@@ -240,9 +249,18 @@ h1 span { display: block; }
 .proof { background: var(--navy); color: white; }
 .proof time { display: block; margin-bottom: .9rem; font-size: .89rem; font-weight: 650; }
 .proof h2 { max-width: 15ch; }
-.proof h2 span { color: var(--sky); white-space: nowrap; }
+.proof h2 span {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--sky);
+}
 .receipt {
   --ticket-padding: clamp(1.12rem, 3.2vw, 2.75rem);
+  --seat-number-size: clamp(1.6rem, 3vw, 2.8rem);
+  container: receipt / inline-size;
+  font-size: var(--seat-number-size);
   padding: var(--ticket-padding);
   background: var(--mist);
   color: var(--navy);
@@ -255,7 +273,11 @@ h1 span { display: block; }
   gap: clamp(.35rem, 1vw, .9rem);
   font: 650 clamp(.88rem, 1.3vw, 1.1rem)/1.3 var(--mono);
 }
-.assignment strong { font-size: clamp(1.6rem, 3vw, 2.8rem); letter-spacing: -.015em; }
+/* Measure room for both seat numbers and their labels in seat-number ems. */
+@container receipt (inline-size < 9em) {
+  .seats { grid-template-columns: auto minmax(0, 1fr); }
+}
+.assignment strong { font-size: var(--seat-number-size); letter-spacing: -.015em; }
 .assignment svg { width: 100%; max-width: 8rem; height: auto; margin-top: .45rem; color: var(--royal); }
 .cost {
   position: relative;
@@ -305,7 +327,7 @@ details p { max-width: 53ch; padding-bottom: 1.15rem; }
 .faq { background: var(--sky); }
 .faq .split { align-items: start; }
 .close strong { font-weight: inherit; }
-.close h2 { max-width: 17ch; }
+.close h2 { max-width: 17ch; overflow-wrap: anywhere; }
 footer { padding-block: 1.15rem; font-size: .85rem; background: var(--navy); color: white; }
 
 @media (min-width: 47rem) {
