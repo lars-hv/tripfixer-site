@@ -94,16 +94,21 @@ h1 span { display: block; }
   white-space: nowrap;
 }
 .waitlist input[type="email"] {
-  flex: 1 1 9rem;
+  flex: 1 1 9em;
   min-width: 0;
   min-height: 3rem;
-  padding: .6rem .9rem;
-  border: 2px solid var(--navy);
+  padding-block: .6rem;
+  /* At large text sizes, use some of the gutter to keep text clear of the rounded ends. */
+  --side-room: calc((100% - 9em) / 2);
+  padding-inline: clamp(.5rem, var(--side-room), .9rem);
+  margin-inline: clamp(-.5rem, calc(var(--side-room) - .5rem), 0px);
+  border: 2px solid var(--sky);
   border-radius: 100px;
   background: white;
   color: var(--navy);
   font: 600 1rem/1.5 Mulish, Arial, sans-serif;
 }
+.waitlist input[type="email"]::placeholder { color: #486594; opacity: 1; }
 .waitlist input[type="email"]:focus-visible { outline-color: white; }
 .waitlist-note { margin-top: .65rem; font-size: .875rem; }
 .waitlist-message:not(:empty) { font-weight: 800; }
