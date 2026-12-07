@@ -52,7 +52,7 @@
                 <label class="visually-hidden" for="hero-email">Your email</label>
                 <input id="hero-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required aria-describedby="hero-note hero-message">
                 <input class="visually-hidden" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-                <button class="access" type="submit"><span>I want this</span> <svg aria-hidden="true"><use href="#mail"/></svg></button>
+                <button class="access" type="submit" aria-label="Join the waitlist"><span>Join the waitlist</span> <svg aria-hidden="true"><use href="#mail"/></svg></button>
               </div>
               <p class="waitlist-note" id="hero-note">One email when your spot opens. Nothing else.</p>
             </form>
@@ -172,7 +172,7 @@
               <label class="visually-hidden" for="footer-email">Your email</label>
               <input id="footer-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required aria-describedby="footer-note footer-message">
               <input class="visually-hidden" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-              <button class="access" type="submit"><span>I want this</span> <svg aria-hidden="true"><use href="#mail"/></svg></button>
+              <button class="access" type="submit" aria-label="Join the waitlist"><span>Join the waitlist</span> <svg aria-hidden="true"><use href="#mail"/></svg></button>
             </div>
             <p class="waitlist-note" id="footer-note">One email when your spot opens. Nothing else.</p>
           </form>
@@ -191,6 +191,7 @@
       const {email, website} = form.elements;
       const button = form.querySelector('button');
       const label = button.querySelector('span');
+      const idleLabel = label.textContent;
       const message = form.parentElement.querySelector('.waitlist-message');
 
       function showInvalidEmail(focusField) {
@@ -217,6 +218,7 @@
         email.readOnly = true;
         email.removeAttribute('aria-invalid');
         label.textContent = 'Adding…';
+        button.setAttribute('aria-label', label.textContent);
         message.textContent = '';
         try {
           const response = await fetch(WAITLIST_URL, {
@@ -242,7 +244,8 @@
         } finally {
           email.readOnly = false;
           button.disabled = false;
-          label.textContent = 'I want this';
+          label.textContent = idleLabel;
+          button.setAttribute('aria-label', idleLabel);
         }
       });
     }
